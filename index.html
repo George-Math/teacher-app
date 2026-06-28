@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1D9E75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="أ. جورج">
+<link rel="manifest" href="manifest.json">
+<title>أ. جورج عدلي شنودة — رياضيات</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Arial',sans-serif;direction:rtl;background:#f0f4f8;min-height:100vh;}
+.app{max-width:480px;margin:0 auto;padding:12px;padding-bottom:80px;}
+.header{background:linear-gradient(135deg,#1D9E75,#0F6E56);border-radius:16px;padding:16px;color:#fff;margin-bottom:14px;}
+.header-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.header-icon{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.header h1{font-size:17px;font-weight:700;}
+.header p{font-size:12px;opacity:.85;margin-top:2px;}
+.header-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.h-stat{background:rgba(255,255,255,.15);border-radius:10px;padding:10px;text-align:center;}
+.h-stat .v{font-size:22px;font-weight:700;}
+.h-stat .l{font-size:10px;opacity:.85;margin-top:1px;}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:0.5px solid #e0e0e0;display:flex;padding:6px 0 10px;z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,.06);}
+.nav button{flex:1;padding:6px 2px;font-size:10px;border:none;background:transparent;cursor:pointer;color:#999;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s;}
+.nav button .ni{font-size:20px;}
+.nav button.active{color:#1D9E75;font-weight:600;}
+.pane{display:none;}
+.pane.active{display:block;}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.card-title{font-size:14px;font-weight:700;color:#111;margin-bottom:10px;}
+label{font-size:12px;color:#666;display:block;margin-bottom:4px;margin-top:10px;}
+label:first-child{margin-top:0;}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #e0e0e0;border-radius:10px;font-size:14px;font-family:inherit;background:#fafafa;color:#111;direction:rtl;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1D9E75;background:#fff;}
+textarea{min-height:90px;resize:vertical;}
+.btn{width:100%;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;}
+.btn:active{opacity:.8;}
+.btn-g{background:#1D9E75;color:#fff;}
+.btn-wa{background:#25D366;color:#fff;}
+.btn-o{background:#f5f5f5;border:1px solid #ddd;color:#333;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.b-green{background:#E1F5EE;color:#0F6E56;}
+.b-blue{background:#E6F1FB;color:#185FA5;}
+.b-amber{background:#FAEEDA;color:#854F0B;}
+.lesson-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:border-color .15s;}
+.lesson-card:active{border-color:#1D9E75;}
+.lesson-title{font-size:14px;font-weight:700;color:#111;margin-bottom:5px;}
+.lesson-meta{font-size:12px;color:#888;display:flex;gap:10px;flex-wrap:wrap;}
+.s-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:0.5px solid #f0f0f0;cursor:pointer;}
+.s-row:active{background:#f9f9f9;}
+.s-row:last-child{border-bottom:none;}
+.avatar{width:40px;height:40px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0F6E56;flex-shrink:0;}
+.s-info{flex:1;min-width:0;}
+.s-name{font-size:14px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.s-sub{font-size:11px;color:#888;margin-top:1px;}
+.pb{height:4px;background:#f0f0f0;border-radius:2px;margin-top:4px;overflow:hidden;}
+.pf{height:100%;border-radius:2px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;direction:rtl;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.modal-title{font-size:16px;font-weight:700;}
+.close-btn{width:32px;height:32px;border-radius:50%;border:none;background:#f0f0f0;cursor:pointer;font-size:17px;}
+.divider{height:1px;background:#f0f0f0;margin:12px 0;}
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#aaa;font-size:17px;}
+.search-wrap input{padding-right:40px;}
+.filter-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.f-btn{padding:7px 14px;border-radius:20px;border:none;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;transition:all .15s;}
+.spin{animation:spin 1s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-box{text-align:center;padding:28px;color:#999;font-size:14px;}
+.empty{text-align:center;padding:32px;color:#bbb;font-size:14px;}
+.empty-icon{font-size:36px;margin-bottom:8px;}
+.wa-link{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;text-align:center;}
+.install-bar{background:#1D9E75;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:13px;}
+.install-bar button{background:rgba(255,255,255,.25);border:none;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Install bar -->
+  <div class="install-bar" id="install-bar" style="display:none;">
+    <span style="font-size:20px;">📲</span>
+    <span style="flex:1;">أضف التطبيق لشاشتك الرئيسية!</span>
+    <button onclick="installApp()">تثبيت</button>
+    <button onclick="document.getElementById('install-bar').style.display='none'" style="background:rgba(255,255,255,.1);">✕</button>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">👨‍🏫</div>
+      <div>
+        <h1>أ. جورج عدلي شنودة</h1>
+        <p>مدرس رياضيات — النظام المتكامل</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="h-stat"><div class="v" id="h-students">0</div><div class="l">طالب</div></div>
+      <div class="h-stat"><div class="v" id="h-lessons">0</div><div class="l">حصة</div></div>
+      <div class="h-stat"><div class="v" id="h-avg">—</div><div class="l">متوسط</div></div>
+    </div>
+  </div>
+
+  <!-- PANES -->
+  <div id="pane-home" class="pane active">
+    <div class="card">
+      <div class="card-title">⚡ ابدأ حصة جديدة</div>
+      <label>الصف الدراسي</label>
+      <select id="home-grade">
+        <option value="">اختر الصف...</option>
+        <optgroup label="ابتدائي">
+          <option>الصف الأول الابتدائي</option><option>الصف الثاني الابتدائي</option>
+          <option>الصف الثالث الابتدائي</option><option>الصف الرابع الابتدائي</option>
+          <option>الصف الخامس الابتدائي</option><option>الصف السادس الابتدائي</option>
+        </optgroup>
+        <optgroup label="إعدادي">
+          <option>الصف الأول الإعدادي</option><option>الصف الثاني الإعدادي</option>
+          <option>الصف الثالث الإعدادي</option>
+        </optgroup>
+      </select>
+      <label>اسم الدرس</label>
+      <input id="home-lesson" placeholder="مثال: الأعداد الكبيرة"/>
+      <label>ملخص الحصة</label>
+      <textarea id="home-summary" placeholder="اكتب أهم نقاط الدرس هنا..."></textarea>
+      <button class="btn btn-g" onclick="startLesson()">⚡ إرسال للطلاب</button>
+      <div id="home-msg"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:12px 14px;font-size:13px;font-weight:700;border-bottom:1px solid #f0f0f0;">⏱ آخر الحصص</div>
+      <div id="recent-lessons"></div>
+    </div>
+  </div>
+
+  <div id="pane-lessons" class="pane">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input placeholder="ابحث في الحصص..." oninput="searchLessons(this.value)"/></div>
+    <div id="all-lessons"></div>
+  </div>
+
+  <div id="pane-students" class="pane">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input id="s-search" placeholder="ابحث بالاسم أو الرقم..." oninput="searchStudents(this.value)"/></div>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="card" style="padding:0;overflow:hidden;"><div id="students-list"></div></div>
+  </div>
+
+  <div id="pane-add" class="pane">
+    <div class="card">
+      <div class="card-title">👤 تسجيل طالب جديد</div>
+      <label>اسم الطالب *</label><input id="a-name" placeholder="الاسم كاملاً"/>
+      <label>الصف *</label>
+      <select id="a-grade">
+        <option value="">اختر...</option>
+        <optgroup label="ابتدائي">
+          <option>الصف الأول الابتدائي</option><option>الصف الثاني الابتدائي</option>
+          <option>الصف الثالث الابتدائي</option><option>الصف الرابع الابتدائي</option>
+          <option>الصف الخامس الابتدائي</option><option>الصف السادس الابتدائي</option>
+        </optgroup>
+        <optgroup label="إعدادي">
+          <option>الصف الأول الإعدادي</option><option>الصف الثاني الإعدادي</option>
+          <option>الصف الثالث الإعدادي</option>
+        </optgroup>
+      </select>
+      <label>موبايل الطالب *</label><input id="a-phone" placeholder="01xxxxxxxxx" type="tel"/>
+      <label>موبايل ولي الأمر *</label><input id="a-parent" placeholder="01xxxxxxxxx" type="tel"/>
+      <label>ملاحظات</label><input id="a-notes" placeholder="اختياري"/>
+    </div>
+    <div id="add-msg"></div>
+    <button class="btn btn-g" onclick="addStudent()">✅ حفظ الطالب</button>
+  </div>
+
+  <div id="pane-reports" class="pane">
+    <div id="reports-content"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="active" onclick="go('home',this)"><span class="ni">🏠</span>الرئيسية</button>
+  <button onclick="go('lessons',this)"><span class="ni">📚</span>الحصص</button>
+  <button onclick="go('students',this)"><span class="ni">👥</span>الطلاب</button>
+  <button onclick="go('add',this)"><span class="ni">➕</span>إضافة</button>
+  <button onclick="go('reports',this)"><span class="ni">📊</span>تقارير</button>
+</nav>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+const SK='gjs_v4';
+let db=loadDB();
+let deferredPrompt=null;
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-bar').style.display='flex';
+});
+function installApp(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
+  document.getElementById('install-bar').style.display='none';
+}
+
+function loadDB(){
+  try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch(e){}
+  return {students:[
+    {id:1,name:'أحمد محمد علي',grade:'الصف الرابع الابتدائي',phone:'01001234567',parent:'01111234567',notes:'',scores:[],createdAt:'2026-06-01'},
+    {id:2,name:'سارة خالد إبراهيم',grade:'الصف الرابع الابتدائي',phone:'01002234567',parent:'01112234567',notes:'',scores:[{lesson:'الأعداد الكبيرة',score:85,date:'2026-06-10'}],createdAt:'2026-06-01'},
+    {id:3,name:'محمود حسن عمر',grade:'الصف الثالث الإعدادي',phone:'01003234567',parent:'01113234567',notes:'',scores:[{lesson:'المعادلات',score:60,date:'2026-06-12'}],createdAt:'2026-06-02'},
+  ],lessons:[
+    {id:1,name:'الأعداد الكبيرة',grade:'الصف الرابع الابتدائي',summary:'القيمة المكانية حتى المليارات',date:'2026-06-10',sent:2,done:1},
+  ]};
+}
+function saveDB(){try{localStorage.setItem(SK,JSON.stringify(db));}catch(e){}updateHeader();}
+function avg(arr){if(!arr.length)return null;const v=arr.map(x=>typeof x==='object'?x.score:x);return Math.round(v.reduce((a,b)=>a+b,0)/v.length);}
+function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]||'').join('');}
+function sc(s){return s===null?'#aaa':s>=75?'#1D9E75':s>=60?'#EF9F27':'#D85A30';}
+function gc(g){return g.includes('ابتدائي')?'b-green':'b-blue';}
+function waNum(p){let n=p.replace(/\D/g,'');if(n.startsWith('0'))n='2'+n;return n;}
+function waLink(phone,msg){return `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(msg)}`;}
+
+function updateHeader(){
+  document.getElementById('h-students').textContent=db.students.length;
+  document.getElementById('h-lessons').textContent=db.lessons.length;
+  const all=db.students.flatMap(s=>s.scores.map(x=>typeof x==='object'?x.score:x));
+  document.getElementById('h-avg').textContent=avg(all)!==null?avg(all)+'%':'—';
+}
+
+function go(name,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='home')renderHome();
+  if(name==='lessons')renderLessons();
+  if(name==='students')renderStudents();
+  if(name==='reports')renderReports();
+}
+
+function renderHome(){
+  const el=document.getElementById('recent-lessons');
+  if(!db.lessons.length){el.innerHTML='<div class="empty"><div class="empty-icon">📖</div>لا يوجد حصص بعد</div>';return;}
+  el.innerHTML=db.lessons.slice(0,4).map(l=>`
+    <div class="s-row" onclick="openLesson(${l.id})">
+      <div style="width:42px;height:42px;border-radius:12px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📖</div>
+      <div class="s-info">
+        <div class="s-name">${l.name}</div>
+        <div class="s-sub">${l.grade.replace('الصف ','')} | ${l.date}</div>
+      </div>
+      <div style="text-align:center;flex-shrink:0;">
+        <div style="font-size:13px;font-weight:700;color:#1D9E75;">${l.done}/${l.sent}</div>
+        <div style="font-size:10px;color:#aaa;">حلوا</div>
+      </div>
+    </div>`).join('');
+}
+
+async function startLesson(){
+  const grade=document.getElementById('home-grade').value;
+  const name=document.getElementById('home-lesson').value.trim();
+  const summary=document.getElementById('home-summary').value.trim();
+  const msg=document.getElementById('home-msg');
+  if(!grade||!name||!summary){msg.innerHTML='<div style="background:#FAECE7;color:#993C1D;border-radius:10px;padding:11px;font-size:13px;margin-top:10px;">❌ اكمل البيانات أولاً</div>';return;}
+  const gs=db.students.filter(s=>s.grade===grade);
+  if(!gs.length){msg.innerHTML='<div style="background:#FAEEDA;color:#854F0B;border-radius:10px;padding:11px;font-size:13px;margin-top:10px;">⚠️ لا يوجد طلاب في هذا الصف</div>';return;}
+  msg.innerHTML='<div class="loading-box"><span class="spin">⏳</span> الـ AI بيولّد الامتحان...</div>';
+  try{
+    const seed=Math.floor(Math.random()*9000)+1000;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:`اعمل امتحان رياضيات من 4 أسئلة للصف ${grade} عن درس: ${name}. الملخص: ${summary}. بذرة: ${seed}.
+JSON فقط: {"questions":[{"type":"mcq","q":"س","opts":["أ)","ب)","ج)","د)"],"ans":0},{"type":"mcq","q":"س","opts":["أ)","ب)","ج)","د)"],"ans":1},{"type":"tf","q":"س","ans":true},{"type":"fill","q":"س مع ___","ans":"ج"}]}`}]})});
+    const data=await res.json();
+    const txt=data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const exam=JSON.parse(txt);
+    const lesson={id:Date.now(),name,grade,summary,questions:exam.questions,date:new Date().toLocaleDateString('ar-EG'),sent:gs.length,done:0};
+    db.lessons.unshift(lesson);saveDB();
+    const examLines=exam.questions.map((q,i)=>`${i+1}. ${q.q}${q.type==='mcq'?'\n'+q.opts.join(' | '):''}`).join('\n\n');
+    msg.innerHTML=`
+      <div style="background:#E1F5EE;border:1px solid #5DCAA5;border-radius:12px;padding:14px;margin-top:10px;">
+        <div style="font-size:13px;font-weight:700;color:#0F6E56;margin-bottom:10px;">✅ جاهز! ابعت لـ ${gs.length} طالب</div>
+        <div style="max-height:240px;overflow-y:auto;">
+          ${gs.map(s=>{
+            const eMsg=`📝 *امتحان — ${name}*\n\nأهلاً يا ${s.name}!\n\n${examLines}\n\n📱 أ. جورج 01204721427\n_${lesson.date}_`;
+            const pMsg=`📢 أ. جورج عدلي شنودة\n\nتم إرسال امتحان على *${name}* لـ ${s.name}\nستصلك النتيجة فور الانتهاء ✅\n_${lesson.date}_`;
+            return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid #A8DFC1;">
+              <div class="avatar" style="width:34px;height:34px;font-size:11px;">${initials(s.name)}</div>
+              <div style="flex:1;font-size:12px;font-weight:600;color:#0F6E56;">${s.name}</div>
+              <a href="${waLink(s.phone,eMsg)}" target="_blank" class="wa-link" style="background:#25D366;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;white-space:nowrap;">📱 طالب</a>
+              <a href="${waLink(s.parent,pMsg)}" target="_blank" class="wa-link" style="background:#075E54;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;white-space:nowrap;">👨‍👩‍👦 والد</a>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    renderHome();
+  }catch(e){msg.innerHTML='<div style="background:#FAECE7;color:#993C1D;border-radius:10px;padding:11px;font-size:13px;margin-top:10px;">❌ حصل خطأ، جرب تاني</div>';}
+}
+
+function renderLessons(data){
+  const el=document.getElementById('all-lessons');
+  const list=data||db.lessons;
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">📚</div>لا يوجد حصص</div>';return;}
+  el.innerHTML=list.map(l=>`
+    <div class="lesson-card" onclick="openLesson(${l.id})">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:5px;">
+        <div class="lesson-title">${l.name}</div>
+        <span class="badge ${gc(l.grade)}">${l.grade.replace('الصف ','')}</span>
+      </div>
+      <div class="lesson-meta"><span>📅 ${l.date}</span><span>👥 ${l.sent}</span><span style="color:${l.done===l.sent?'#1D9E75':'#EF9F27'}">✓ ${l.done}/${l.sent}</span></div>
+    </div>`).join('');
+}
+function searchLessons(q){renderLessons(db.lessons.filter(l=>l.name.includes(q)||l.grade.includes(q)));}
+
+function openLesson(id){
+  const l=db.lessons.find(x=>x.id===id);if(!l)return;
+  const gs=db.students.filter(s=>s.grade===l.grade);
+  const modal=document.getElementById('modal-body');
+  modal.innerHTML=`
+    <div class="modal-header"><div class="modal-title">📖 ${l.name}</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <span class="badge ${gc(l.grade)}">${l.grade}</span>
+    <div style="font-size:12px;color:#888;margin-top:6px;margin-bottom:12px;">📅 ${l.date} | 👥 ${l.sent} | ✓ ${l.done}/${l.sent} حلوا</div>
+    <div class="divider"></div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">إرسال للطلاب</div>
+    ${gs.map(s=>{
+      const eMsg=`📝 *${l.name}*\n\nأهلاً يا ${s.name}!\n\n${l.summary}\n\n📱 أ. جورج 01204721427`;
+      const pMsg=`📊 أ. جورج عدلي شنودة\n\nإشعار: ${s.name} — درس ${l.name}\n_${l.date}_`;
+      return `<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:0.5px solid #f0f0f0;">
+        <div class="avatar" style="width:34px;height:34px;font-size:11px;">${initials(s.name)}</div>
+        <div style="flex:1;font-size:13px;font-weight:600;">${s.name}</div>
+        <a href="${waLink(s.phone,eMsg)}" target="_blank" class="wa-link" style="background:#25D366;color:#fff;padding:7px 10px;border-radius:8px;font-size:11px;">📱 طالب</a>
+        <a href="${waLink(s.parent,pMsg)}" target="_blank" class="wa-link" style="background:#075E54;color:#fff;padding:7px 10px;border-radius:8px;font-size:11px;">👨‍👩‍👦 والد</a>
+      </div>`;
+    }).join('')}`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+let activeFilter='';
+function renderStudents(data){
+  const list=data||(activeFilter?db.students.filter(s=>s.grade===activeFilter):db.students);
+  const el=document.getElementById('students-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div>لا يوجد طلاب</div>';buildFilters();return;}
+  el.innerHTML=list.map(s=>{const a=avg(s.scores);return `
+    <div class="s-row" onclick="openStudent(${s.id})">
+      <div class="avatar">${initials(s.name)}</div>
+      <div class="s-info">
+        <div class="s-name">${s.name}</div>
+        <div class="s-sub">${s.phone} | <span class="badge ${gc(s.grade)}" style="font-size:10px;padding:2px 7px;">${s.grade.replace('الصف ','')}</span></div>
+        ${a!==null?`<div class="pb"><div class="pf" style="width:${a}%;background:${sc(a)}"></div></div>`:''}
+      </div>
+      <div style="text-align:center;flex-shrink:0;">
+        <div style="font-size:16px;font-weight:700;color:${sc(a)}">${a!==null?a+'%':'—'}</div>
+        <div style="font-size:10px;color:#aaa">${s.scores.length} امتحان</div>
+      </div>
+    </div>`;}).join('');
+  buildFilters();
+}
+function buildFilters(){
+  const grades=[...new Set(db.students.map(s=>s.grade))];
+  const bar=document.getElementById('filter-bar');
+  bar.innerHTML=`<button class="f-btn" onclick="setFilter('')" style="background:${!activeFilter?'#1D9E75':'#f0f0f0'};color:${!activeFilter?'#fff':'#444'};">الكل (${db.students.length})</button>`;
+  grades.forEach(g=>{const c=db.students.filter(s=>s.grade===g).length;const act=activeFilter===g;
+    bar.innerHTML+=`<button class="f-btn" onclick="setFilter('${g}')" style="background:${act?'#1D9E75':'#f0f0f0'};color:${act?'#fff':'#444'};">${g.replace('الصف ','')} (${c})</button>`;});
+}
+function setFilter(g){activeFilter=g;renderStudents();}
+function searchStudents(q){if(!q){renderStudents();return;}renderStudents(db.students.filter(s=>s.name.includes(q)||s.phone.includes(q)||s.grade.includes(q)));}
+
+function openStudent(id){
+  const s=db.students.find(x=>x.id===id);if(!s)return;
+  const a=avg(s.scores);
+  const modal=document.getElementById('modal-body');
+  modal.innerHTML=`
+    <div class="modal-header"><div class="modal-title">👤 ${s.name}</div><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="width:60px;height:60px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#0F6E56;margin:0 auto 8px;">${initials(s.name)}</div>
+      <span class="badge ${gc(s.grade)}">${s.grade}</span>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><div style="font-size:11px;color:#aaa;">موبايل الطالب</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${s.phone}</div></div>
+        <div><div style="font-size:11px;color:#aaa;">موبايل ولي الأمر</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${s.parent}</div></div>
+      </div>
+    </div>
+    ${a!==null?`<div style="background:${a>=75?'#E1F5EE':a>=60?'#FAEEDA':'#FAECE7'};border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:44px;font-weight:700;color:${sc(a)};">${a}%</div>
+      <div style="font-size:13px;color:${sc(a)};margin-top:3px;">${a>=80?'ممتاز 🌟':a>=65?'كويس 👍':'يحتاج مراجعة ⚠️'}</div>
+    </div>`:'<div style="text-align:center;color:#aaa;padding:14px;font-size:13px;">لم يؤدِ امتحانات بعد</div>'}
+    <div class="divider"></div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">💬 إرسال واتساب</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <a href="${waLink(s.phone,`📝 أهلاً يا ${s.name}!\nفيه امتحان جديد — أ. جورج 📱 01204721427`)}" target="_blank" class="wa-link" style="background:#25D366;color:#fff;border-radius:10px;padding:11px;">📱 امتحان للطالب</a>
+      <a href="${waLink(s.parent,`📊 أ. جورج عدلي شنودة\nمتوسط ${s.name}: ${a!==null?a+'%':'لم يؤدِ امتحانات'}\n📱 01204721427`)}" target="_blank" class="wa-link" style="background:#075E54;color:#fff;border-radius:10px;padding:11px;">👨‍👩‍👦 تقرير للوالد</a>
+    </div>
+    <button class="btn btn-g" onclick="genExam(${s.id})" style="margin-bottom:8px;">🤖 توليد امتحان AI</button>
+    <div id="exam-area"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+      <button onclick="deleteStudent(${s.id})" style="padding:12px;border-radius:10px;border:none;background:#FAECE7;color:#993C1D;cursor:pointer;font-size:13px;font-weight:700;">🗑️ حذف</button>
+      <button onclick="closeModal()" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;">إغلاق</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+async function genExam(id){
+  const s=db.students.find(x=>x.id===id);
+  const el=document.getElementById('exam-area');
+  el.innerHTML='<div class="loading-box"><span class="spin">⏳</span> جاري التوليد...</div>';
+  try{
+    const seed=Math.floor(Math.random()*9000)+1000;
+    const last=db.lessons.find(l=>l.grade===s.grade);
+    const topic=last?last.name:'الرياضيات';
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:600,messages:[{role:'user',content:`3 أسئلة رياضيات للصف ${s.grade} عن ${topic}. بذرة:${seed}. JSON: {"topic":"${topic}","qs":["س1","س2","س3"]}`}]})});
+    const data=await res.json();
+    const txt=data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const exam=JSON.parse(txt);
+    const now=new Date().toLocaleDateString('ar-EG');
+    const eMsg=`📝 *امتحان — ${exam.topic}*\n\nأهلاً يا ${s.name}!\n\n${exam.qs.map((q,i)=>`${i+1}. ${q}`).join('\n\n')}\n\n📱 أ. جورج 01204721427\n_${now}_`;
+    const pMsg=`📢 أ. جورج عدلي شنودة\n\nتم إرسال امتحان لـ ${s.name} على *${exam.topic}*\nستصلك النتيجة فور الانتهاء ✅\n_${now}_`;
+    el.innerHTML=`<div style="background:#E1F5EE;border:1px solid #5DCAA5;border-radius:12px;padding:12px;margin-top:8px;">
+      <div style="font-size:12px;font-weight:700;color:#0F6E56;margin-bottom:8px;">✅ جاهز!</div>
+      <div style="font-size:12px;color:#085041;margin-bottom:10px;">${exam.qs.map((q,i)=>`<div style="margin-bottom:4px;">${i+1}. ${q}</div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a href="${waLink(s.phone,eMsg)}" target="_blank" class="wa-link" style="background:#25D366;color:#fff;border-radius:9px;padding:9px;font-size:12px;">💬 الطالب</a>
+        <a href="${waLink(s.parent,pMsg)}" target="_blank" class="wa-link" style="background:#075E54;color:#fff;border-radius:9px;padding:9px;font-size:12px;">👨‍👩‍👦 الوالد</a>
+      </div>
+    </div>`;
+  }catch(e){el.innerHTML='<div style="color:#993C1D;font-size:12px;padding:8px;background:#FAECE7;border-radius:8px;margin-top:8px;">❌ جرب تاني</div>';}
+}
+
+function addStudent(){
+  const name=document.getElementById('a-name').value.trim();
+  const grade=document.getElementById('a-grade').value;
+  const phone=document.getElementById('a-phone').value.trim();
+  const parent=document.getElementById('a-parent').value.trim();
+  const notes=document.getElementById('a-notes').value.trim();
+  const msg=document.getElementById('add-msg');
+  if(!name||!grade||!phone||!parent){msg.innerHTML='<div style="background:#FAECE7;color:#993C1D;border-radius:10px;padding:11px;font-size:13px;margin:8px 0;">❌ اكمل البيانات المطلوبة</div>';return;}
+  if(db.students.find(s=>s.phone===phone)){msg.innerHTML='<div style="background:#FAECE7;color:#993C1D;border-radius:10px;padding:11px;font-size:13px;margin:8px 0;">❌ الرقم موجود بالفعل</div>';return;}
+  const s={id:Date.now(),name,grade,phone,parent,notes,scores:[],createdAt:new Date().toISOString().split('T')[0]};
+  db.students.unshift(s);saveDB();
+  const wMsg=`🎉 أهلاً يا ${name}!\n\nتم تسجيلك مع أ. جورج عدلي شنودة 📚\nهتوصلك الحصص والامتحانات هنا\n📱 01204721427`;
+  const pMsg=`👋 أهلاً ولي أمر ${name}!\n\nتم تسجيل ابنك/ابنتك مع أ. جورج عدلي شنودة\nهتوصلك نتيجة كل امتحان تلقائياً 📊\n📱 01204721427`;
+  msg.innerHTML=`<div style="background:#E1F5EE;color:#0F6E56;border-radius:12px;padding:12px;margin:8px 0;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:8px;">✅ تم تسجيل ${name}!</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a href="${waLink(phone,wMsg)}" target="_blank" class="wa-link" style="background:#25D366;color:#fff;border-radius:9px;padding:9px;font-size:12px;">💬 رحّب بالطالب</a>
+      <a href="${waLink(parent,pMsg)}" target="_blank" class="wa-link" style="background:#075E54;color:#fff;border-radius:9px;padding:9px;font-size:12px;">👨‍👩‍👦 رحّب بولي الأمر</a>
+    </div>
+  </div>`;
+  ['a-name','a-phone','a-parent','a-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('a-grade').value='';
+}
+
+function deleteStudent(id){
+  const s=db.students.find(x=>x.id===id);
+  if(!s||!confirm('حذف '+s.name+'؟'))return;
+  db.students=db.students.filter(x=>x.id!==id);
+  saveDB();closeModal();renderStudents();
+}
+
+function renderReports(){
+  const el=document.getElementById('reports-content');
+  const all=db.students.flatMap(s=>s.scores.map(x=>typeof x==='object'?x.score:x));
+  const ov=avg(all);
+  const weak=db.students.filter(s=>avg(s.scores)!==null&&avg(s.scores)<60);
+  const excel=db.students.filter(s=>avg(s.scores)!==null&&avg(s.scores)>=85);
+  const grades=[...new Set(db.students.map(s=>s.grade))];
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div class="card" style="text-align:center;padding:12px;"><div style="font-size:24px;font-weight:700;color:#1D9E75;">${db.students.length}</div><div style="font-size:11px;color:#888;">طالب</div></div>
+      <div class="card" style="text-align:center;padding:12px;"><div style="font-size:24px;font-weight:700;color:#1D9E75;">${db.lessons.length}</div><div style="font-size:11px;color:#888;">حصة</div></div>
+      <div class="card" style="text-align:center;padding:12px;"><div style="font-size:24px;font-weight:700;color:${sc(ov)};">${ov!==null?ov+'%':'—'}</div><div style="font-size:11px;color:#888;">متوسط</div></div>
+    </div>
+    ${weak.length?`<div style="background:#FAECE7;border:1px solid #F5B8A8;border-radius:12px;padding:14px;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:700;color:#993C1D;margin-bottom:8px;">⚠️ ${weak.length} يحتاجون مراجعة</div>
+      ${weak.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid #F5B8A8;">
+        <span style="font-size:13px;color:#7A2316;">${s.name}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:13px;font-weight:700;color:#993C1D;">${avg(s.scores)}%</span>
+          <a href="${waLink(s.parent,`⚠️ أ. جورج عدلي شنودة\n\n${s.name} بحاجة لمراجعة — متوسطه ${avg(s.scores)}%\nيرجى المتابعة 📱 01204721427`)}" target="_blank" style="background:#FAECE7;color:#993C1D;text-decoration:none;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;">📲 تنبيه</a>
+        </div>
+      </div>`).join('')}
+    </div>`:''}
+    ${excel.length?`<div style="background:#E1F5EE;border:1px solid #5DCAA5;border-radius:12px;padding:14px;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:700;color:#0F6E56;margin-bottom:8px;">🌟 ${excel.length} متميزون</div>
+      ${excel.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid #A8DFC1;">
+        <span style="font-size:13px;color:#085041;">${s.name}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:13px;font-weight:700;color:#1D9E75;">${avg(s.scores)}%</span>
+          <a href="${waLink(s.parent,`🌟 أ. جورج عدلي شنودة\n\nمبروك! ${s.name} متميز — ${avg(s.scores)}% 👏\n📱 01204721427`)}" target="_blank" style="background:#E1F5EE;color:#0F6E56;text-decoration:none;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;">🎉 تهنئة</a>
+        </div>
+      </div>`).join('')}
+    </div>`:''}
+    <div class="card"><div class="card-title">📊 الصفوف</div>
+      ${grades.map(g=>{const arr=db.students.filter(s=>s.grade===g);const a=avg(arr.flatMap(s=>s.scores.map(x=>typeof x==='object'?x.score:x)));
+        return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${g.replace('الصف ','')}</span><span>${arr.length} طالب${a!==null?' | '+a+'%':''}</span></div><div style="height:5px;background:#f0f0f0;border-radius:3px;overflow:hidden;"><div style="height:100%;background:#1D9E75;border-radius:3px;width:${Math.round(arr.length/Math.max(db.students.length,1)*100)}%"></div></div></div>`;}).join('')}
+    </div>`;
+}
+
+function closeModal(e){if(!e||e.target===document.getElementById('overlay'))document.getElementById('overlay').classList.remove('open');}
+
+// Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+updateHeader();renderHome();
+</script>
+</body>
+</html>
